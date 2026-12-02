@@ -1,64 +1,110 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Document Assistant</title>
-
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>DocuMind | AI Document Assistant</title>
+    <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
+    <header class="topbar">
+        <a class="brand" href="./">
+            <span class="brand-icon">✦</span>
+            <span>DocuMind</span>
+        </a>
+        <div class="topbar-status">
+            <span class="status-dot"></span>
+            AI-powered document assistant
+        </div>
+    </header>
 
     <main class="container">
-
-        <header class="header">
-            <h1>AI Document Assistant</h1>
-            <p>Upload a document and ask questions about it.</p>
-        </header>
-
-        <section class="card">
-
-            <h2>Upload Document</h2>
-
-            <input
-                type="file"
-                id="fileInput"
-                accept=".pdf"
-            >
-
-            <button id="uploadButton">
-                Upload PDF
-            </button>
-
-            <p id="uploadStatus"></p>
-
+        <section class="hero">
+            <span class="eyebrow">YOUR PERSONAL DOCUMENT ASSISTANT</span>
+            <h1>Understand your documents.<br>
+                <span>Find answers faster.</span>
+            </h1>
+            <p>Upload a PDF, ask a question, and get answers grounded in your document.</p>
         </section>
 
         <section class="card">
-
-            <h2>Ask a Question</h2>
-
-            <textarea
-                id="questionInput"
-                placeholder="Ask something about your document..."
-                rows="4"
-            ></textarea>
-
-            <button id="askButton">
-                Ask Question
-            </button>
-
-            <div id="answerContainer">
-                <h3>Answer</h3>
-                <p id="answer"></p>
+            <div class="section-heading">
+                <div class="section-icon upload-icon">↑</div>
+                <div>
+                    <h2>Upload your document</h2>
+                    <p>Choose a PDF to get started.</p>
+                </div>
             </div>
 
+            <label class="file-picker" for="fileInput">
+                <span class="file-icon">PDF</span>
+                <span class="file-details">
+                    <strong id="fileLabel">Choose a PDF file</strong>
+                    <small id="fileHint">PDF documents only</small>
+                </span>
+                <span class="browse-button">Browse files</span>
+            </label>
+            <input type="file" id="fileInput" accept=".pdf,application/pdf">
+
+            <button id="uploadButton" class="button button-primary">
+                <span class="button-label">Upload document</span>
+                <span aria-hidden="true">→</span>
+            </button>
+            <p id="uploadStatus" class="status-message" role="status" aria-live="polite"></p>
         </section>
 
+        <section class="card">
+            <div class="section-heading">
+                <div class="section-icon question-icon">✧</div>
+                <div>
+                    <h2>Ask your document</h2>
+                    <p>Find the information you need.</p>
+                </div>
+            </div>
+
+            <label class="input-label" for="questionInput">Your question</label>
+            <textarea
+                id="questionInput"
+                rows="4"
+                placeholder="e.g. What are the key points in this document?"
+            ></textarea>
+
+            <div class="question-footer">
+                <p class="input-hint">Tip: Press Ctrl + Enter to submit.</p>
+                <button id="askButton" class="button button-primary">
+                    <span class="button-label">Ask question</span>
+                    <span aria-hidden="true">↗</span>
+                </button>
+            </div>
+
+            <section id="answerContainer" class="conversation" hidden aria-live="polite">
+                <div class="conversation-divider"></div>
+
+                <article class="message">
+                    <div class="avatar user-avatar">You</div>
+                    <div class="message-body">
+                        <span class="message-label">YOUR QUESTION</span>
+                        <p id="askedQuestion" class="message-text"></p>
+                    </div>
+                </article>
+
+                <article class="message">
+                    <div class="avatar ai-avatar">✦</div>
+                    <div class="message-body">
+                        <span class="message-label">AI RESPONSE</span>
+                        <p id="answer" class="message-text answer-text"></p>
+                    </div>
+                </article>
+            </section>
+        </section>
+
+        <footer class="footer">
+            <span>✦</span> Your documents, made easier to understand.
+        </footer>
     </main>
 
-    <script src="script.js"></script>
-
+    <script src="./script.js"></script>
 </body>
 </html>

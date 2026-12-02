@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from backend.services.chunking_service import chunk_text
 from backend.services.embedding_service import generate_embeddings
 from backend.services.vector_store import (
@@ -7,8 +9,16 @@ from backend.services.vector_store import (
 )
 from backend.services.storage_service import load_chunks
 
-def retrieve_relevant_chunks(text: str, query: str, top_k: int = 3) -> list[str]:
-    """Retrieve the most relevant chunks for a user query."""
+
+VECTORSTORE_DIR = Path("data/vectorstore")
+
+
+def retrieve_relevant_chunks(
+    text: str,
+    query: str,
+    top_k: int = 3,
+) -> list[str]:
+    """Retrieve the most relevant chunks from text."""
 
     chunks = chunk_text(text)
 
@@ -28,15 +38,23 @@ def retrieve_relevant_chunks(text: str, query: str, top_k: int = 3) -> list[str]
     )
 
 
-INDEX_PATH = "data/vectorstore/document.index"
-CHUNKS_PATH = "data/vectorstore/chunks.json"
+def retrieve_from_saved_index(
+    query: str,
+    document_id: str,
+    top_k: int = 3,
+) -> list[str]:
+    """Retrieve relevant chunks from one saved document index."""
 
+    document_dir = VECTORSTORE_DIR / document_id
 
-def retrieve_from_saved_index(query: str, top_k: int = 3) -> list[str]:
-    """Retrieve relevant chunks from the saved document index."""
+    index_path = document_dir / "document.index"
+    chunks_path = document_dir / "chunks.json"
 
-    index = load_faiss_index(INDEX_PATH)
-    chunks = load_chunks(CHUNKS_PATH)
+    if not index_path.exists() or not chunks_path.exists():
+        return []
+
+    index = load_faiss_index(str(index_path))
+    chunks = load_chunks(str(chunks_path))
 
     if not chunks:
         return []

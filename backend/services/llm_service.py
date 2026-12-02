@@ -6,27 +6,54 @@ MODEL_NAME = "llama3.2:3b"
 
 
 def generate_answer(query: str, context_chunks: list[str]) -> str:
-    """Generate an answer using a local Ollama LLM."""
+    """Generate a grounded answer using retrieved document context."""
 
     if not context_chunks:
-        return "I could not find relevant information in the document."
+        return "I could not find this information in the document."
 
-    context = "\n\n".join(context_chunks)
+    formatted_chunks = []
+
+    for i, chunk in enumerate(context_chunks, start=1):
+        formatted_chunks.append(
+            f"--- RETRIEVED CHUNK {i} ---\n{chunk}"
+        )
+
+    context = "\n\n".join(formatted_chunks)
 
     prompt = f"""
 You are an AI document assistant.
 
-Answer the user's question using ONLY the provided document context.
+Your task is to answer the user's question using ONLY the retrieved
+document chunks below.
 
-If the answer is not available in the context, say:
-"I could not find this information in the document."
+IMPORTANT RULES:
 
-Do not invent or assume information.
+1. Do not use outside knowledge.
+2. Do not invent facts, names, IDs, numbers, or relationships.
+3. Identify the specific entity, topic, project, person, or section
+   mentioned in the user's question.
+4. Prefer information from the retrieved chunk that most directly
+   matches the user's question.
+5. Do not combine values from different projects, topics, sections,
+   or entities unless the document clearly shows that they belong
+   together.
+6. If the document contains several similar entities, make sure the
+   answer belongs to the entity asked about.
+7. If the retrieved context does not provide enough reliable
+   information to answer the question, say exactly:
+   "I could not find this information in the document."
+8. Keep the answer concise and factual.
+9. For lists of IDs, names, or other values, return only values that
+   are explicitly supported by the relevant document section.
+10. The order and grouping of the document may be important, especially
+    when PDF tables have been converted into plain text.
 
-Document context:
+Retrieved document context:
+
 {context}
 
 User question:
+
 {query}
 
 Answer:
@@ -39,6 +66,9 @@ Answer:
                 "model": MODEL_NAME,
                 "prompt": prompt,
                 "stream": False,
+                "options": {
+                    "temperature": 0,
+                },
             },
             timeout=120,
         )
@@ -54,4 +84,11 @@ Answer:
     except requests.RequestException:
         return "The AI service is currently unavailable. Please try again."
 
-    return response.json()["response"].strip()
+    data = response.json()
+
+    answer = data.get("response", "").strip()
+
+    if not answer:
+        return "I could not find this information in the document."
+
+    return answer
