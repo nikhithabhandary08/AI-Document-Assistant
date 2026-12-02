@@ -1,8 +1,15 @@
-import requests
 
+import os
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "llama3.2:3b"
+OLLAMA_MODEL = "llama3.2:3b"
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "openai/gpt-oss-120b"
 
 
 def generate_answer(query: str, context_chunks: list[str]) -> str:
@@ -59,24 +66,48 @@ User question:
 Answer:
 """.strip()
 
+    groq_api_key = os.getenv("GROQ_API_KEY")
+
     try:
-        response = requests.post(
-            OLLAMA_URL,
-            json={
-                "model": MODEL_NAME,
-                "prompt": prompt,
-                "stream": False,
-                "options": {
+        if groq_api_key:
+            response = requests.post(
+                GROQ_URL,
+                headers={
+                    "Authorization": f"Bearer {groq_api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": GROQ_MODEL,
+                    "messages": [
+                        {"role": "user", "content": prompt}
+                    ],
                     "temperature": 0,
                 },
-            },
-            timeout=120,
-        )
+                timeout=120,
+            )
 
-        response.raise_for_status()
+            response.raise_for_status()
+            data = response.json()
+            answer = data["choices"][0]["message"]["content"].strip()
+
+        else:
+            response = requests.post(
+                OLLAMA_URL,
+                json={
+                    "model": OLLAMA_MODEL,
+                    "prompt": prompt,
+                    "stream": False,
+                    "options": {"temperature": 0},
+                },
+                timeout=120,
+            )
+
+            response.raise_for_status()
+            data = response.json()
+            answer = data.get("response", "").strip()
 
     except requests.ConnectionError:
-        return "Unable to connect to Ollama. Please make sure Ollama is running."
+        return "Unable to connect to the AI service. Please check your connection."
 
     except requests.Timeout:
         return "The AI model took too long to respond. Please try again."
@@ -84,9 +115,8 @@ Answer:
     except requests.RequestException:
         return "The AI service is currently unavailable. Please try again."
 
-    data = response.json()
-
-    answer = data.get("response", "").strip()
+    except (KeyError, IndexError, TypeError, ValueError):
+        return "The AI service returned an invalid response. Please try again."
 
     if not answer:
         return "I could not find this information in the document."
