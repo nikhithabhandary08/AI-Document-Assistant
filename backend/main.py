@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,12 +15,15 @@ from backend.services.rag_service import retrieve_from_saved_index
 app = FastAPI(title="AI Document Assistant")
 
 
+# CORS configuration for the deployed Netlify frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[
+        "https://ai-document-assistant-nk.netlify.app"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -29,7 +33,9 @@ VECTORSTORE_DIR = Path("data/vectorstore")
 
 @app.get("/")
 def home():
-    return {"message": "AI Document Assistant API is running!"}
+    return {
+        "message": "AI Document Assistant API is running!"
+    }
 
 
 @app.post("/documents/upload")
@@ -160,7 +166,10 @@ async def ask_question(request: QuestionRequest):
     if not chunks:
         return {
             "question": request.question,
-            "answer": "I could not find relevant information in the selected document.",
+            "answer": (
+                "I could not find relevant information "
+                "in the selected document."
+            ),
         }
 
     answer = generate_answer(
